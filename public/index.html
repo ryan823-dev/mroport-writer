@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MROPort Writer — Content Command Center</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-primary:#0c0e12;--bg-secondary:#13161c;--bg-tertiary:#1a1e26;--bg-elevated:#222730;
+  --border:#2a2f3a;--border-light:#353b48;
+  --text-primary:#e8eaed;--text-secondary:#9aa0ac;--text-muted:#5c6370;
+  --accent:#e67e22;--accent-light:#f5a623;--accent-dim:rgba(230,126,34,0.12);--accent-glow:rgba(230,126,34,0.25);
+  --success:#27ae60;--success-dim:rgba(39,174,96,0.12);
+  --warning:#f39c12;--warning-dim:rgba(243,156,18,0.12);
+  --danger:#e74c3c;--danger-dim:rgba(231,76,60,0.12);
+  --info:#3498db;--info-dim:rgba(52,152,219,0.12);
+  --font-display:'DM Mono',monospace;--font-body:'DM Sans',sans-serif;
+  --radius:6px;--transition:0.2s ease;
+}
+html{font-size:15px;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font-body);background:var(--bg-primary);color:var(--text-primary);line-height:1.6;overflow:hidden;height:100vh}
+a{color:var(--accent);text-decoration:none}
+input,textarea,select,button{font-family:inherit;font-size:inherit}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--border-light)}
+
+/* Layout */
+.app{display:grid;grid-template-columns:220px 1fr;grid-template-rows:56px 1fr;height:100vh}
+.topbar{grid-column:1/-1;background:var(--bg-secondary);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:10}
+.topbar__logo{display:flex;align-items:baseline;gap:4px;font-family:var(--font-display)}
+.topbar__logo-mro{font-weight:500;font-size:1.1rem;color:var(--text-primary)}
+.topbar__logo-port{font-weight:500;font-size:1.1rem;color:var(--accent)}
+.topbar__logo-sub{font-size:0.7rem;color:var(--text-muted);margin-left:10px;letter-spacing:0.1em;text-transform:uppercase}
+.topbar__right{display:flex;align-items:center;gap:16px}
+.topbar__status{font-family:var(--font-display);font-size:0.72rem;color:var(--success);display:flex;align-items:center;gap:6px}
+.topbar__status::before{content:'';width:6px;height:6px;background:var(--success);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+.sidebar{background:var(--bg-secondary);border-right:1px solid var(--border);padding:16px 0;display:flex;flex-direction:column;overflow-y:auto}
+.sidebar__section{padding:0 12px;margin-bottom:8px}
+.sidebar__label{font-family:var(--font-display);font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.12em;padding:8px 12px 6px;display:block}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--radius);cursor:pointer;color:var(--text-secondary);font-size:0.88rem;font-weight:500;transition:all var(--transition);border:1px solid transparent}
+.nav-item:hover{background:var(--bg-tertiary);color:var(--text-primary)}
+.nav-item--active{background:var(--accent-dim);color:var(--accent);border-color:rgba(230,126,34,0.2)}
+.nav-item__icon{width:18px;text-align:center;font-size:0.9rem;opacity:0.8}
+.nav-item__badge{margin-left:auto;font-family:var(--font-display);font-size:0.68rem;background:var(--bg-elevated);padding:1px 7px;border-radius:10px;color:var(--text-muted)}
+
+.main{overflow-y:auto;padding:28px 32px;background:var(--bg-primary)}
+
+/* Cards & Panels */
+.panel{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:20px}
+.panel--flush{padding:0}
+.panel__header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.panel__title{font-family:var(--font-display);font-size:0.85rem;font-weight:400;color:var(--text-secondary);letter-spacing:0.02em}
+.panel__action{font-size:0.82rem;color:var(--accent);cursor:pointer;font-weight:500}
+.panel__action:hover{color:var(--accent-light)}
+
+/* Stat Cards */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card--accent::after{background:var(--accent)}
+.stat-card--success::after{background:var(--success)}
+.stat-card--info::after{background:var(--info)}
+.stat-card--warning::after{background:var(--warning)}
+.stat-card__label{font-size:0.78rem;color:var(--text-muted);margin-bottom:6px}
+.stat-card__value{font-family:var(--font-display);font-size:1.7rem;font-weight:500;color:var(--text-primary);line-height:1}
+.stat-card__sub{font-family:var(--font-display);font-size:0.68rem;color:var(--text-muted);margin-top:6px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:var(--radius);font-weight:600;font-size:0.85rem;cursor:pointer;border:1px solid transparent;transition:all var(--transition);white-space:nowrap}
+.btn--primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn--primary:hover{background:var(--accent-light);box-shadow:0 0 20px var(--accent-glow)}
+.btn--secondary{background:transparent;color:var(--text-secondary);border-color:var(--border)}
+.btn--secondary:hover{border-color:var(--border-light);color:var(--text-primary)}
+.btn--danger{background:var(--danger-dim);color:var(--danger);border-color:rgba(231,76,60,0.2)}
+.btn--success{background:var(--success-dim);color:var(--success);border-color:rgba(39,174,96,0.2)}
+.btn--sm{padding:5px 12px;font-size:0.78rem}
+.btn:disabled{opacity:0.4;cursor:not-allowed}
+.btn--loading{position:relative;color:transparent!important}
+.btn--loading::after{content:'';position:absolute;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Form Elements */
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:0.82rem;color:var(--text-secondary);margin-bottom:6px;font-weight:500}
+.form-input,.form-select,.form-textarea{width:100%;padding:10px 14px;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:var(--radius);color:var(--text-primary);font-size:0.9rem;transition:border-color var(--transition);outline:none}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--text-muted)}
+.form-textarea{resize:vertical;min-height:100px;font-family:var(--font-body)}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235c6370'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.form-hint{font-size:0.75rem;color:var(--text-muted);margin-top:4px}
+
+/* Tags input */
+.tags-input{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:var(--radius);min-height:42px;align-items:center;cursor:text}
+.tags-input:focus-within{border-color:var(--accent)}
+.tags-input input{background:none;border:none;outline:none;color:var(--text-primary);font-size:0.88rem;flex:1;min-width:120px;padding:2px 4px}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;background:var(--accent-dim);color:var(--accent);border-radius:4px;font-size:0.78rem;font-family:var(--font-display)}
+.tag__remove{cursor:pointer;opacity:0.6;font-size:0.9rem}
+.tag__remove:hover{opacity:1}
+
+/* Table */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-family:var(--font-display);font-size:0.72rem;font-weight:400;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;text-align:left;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--bg-tertiary)}
+td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:0.88rem;color:var(--text-secondary)}
+tr:hover td{background:rgba(255,255,255,0.02)}
+.status-badge{font-family:var(--font-display);font-size:0.7rem;padding:3px 10px;border-radius:10px;font-weight:400;text-transform:uppercase;letter-spacing:0.04em}
+.status-badge--draft{background:var(--warning-dim);color:var(--warning)}
+.status-badge--published{background:var(--success-dim);color:var(--success)}
+.status-badge--scheduled{background:var(--info-dim);color:var(--info)}
+.cat-badge{font-family:var(--font-display);font-size:0.7rem;padding:2px 8px;border-radius:4px;letter-spacing:0.02em}
+.cat-badge--guide{background:rgba(52,152,219,0.12);color:#5dade2}
+.cat-badge--glossary{background:rgba(243,156,18,0.12);color:#f5b041}
+.cat-badge--report{background:rgba(39,174,96,0.12);color:#58d68d}
+.cat-badge--tutorial{background:rgba(155,89,182,0.12);color:#bb8fce}
+
+/* Article Preview */
+.preview{background:var(--bg-tertiary);border:1px solid var(--border);border-radius:var(--radius);padding:28px 32px;max-height:500px;overflow-y:auto;font-size:0.92rem;line-height:1.8}
+.preview h1{font-size:1.5rem;color:var(--text-primary);margin-bottom:12px;font-weight:700}
+.preview h2{font-size:1.15rem;color:var(--accent-light);margin-top:24px;margin-bottom:8px;font-weight:600}
+.preview h3{font-size:1rem;color:var(--text-primary);margin-top:16px;margin-bottom:6px}
+.preview p{margin-bottom:12px;color:var(--text-secondary)}
+.preview table{margin:16px 0;font-size:0.85rem}
+.preview th{background:var(--bg-elevated);color:var(--accent)}
+.preview td{color:var(--text-secondary)}
+.preview strong{color:var(--text-primary)}
+.preview ul,.preview ol{padding-left:20px;margin-bottom:12px;color:var(--text-secondary)}
+.preview li{margin-bottom:4px}
+.preview blockquote{border-left:3px solid var(--accent);padding:8px 16px;margin:12px 0;background:var(--accent-dim);border-radius:0 4px 4px 0}
+.preview code{font-family:var(--font-display);background:var(--bg-elevated);padding:1px 6px;border-radius:3px;font-size:0.85em;color:var(--accent)}
+
+/* Calendar */
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.calendar-header{font-family:var(--font-display);font-size:0.7rem;color:var(--text-muted);text-align:center;padding:8px 0;text-transform:uppercase;letter-spacing:0.08em}
+.calendar-day{min-height:80px;background:var(--bg-tertiary);border-radius:3px;padding:6px 8px;cursor:pointer;transition:background var(--transition);position:relative}
+.calendar-day:hover{background:var(--bg-elevated)}
+.calendar-day--today{box-shadow:inset 0 0 0 1px var(--accent)}
+.calendar-day--other{opacity:0.3}
+.calendar-day__num{font-family:var(--font-display);font-size:0.75rem;color:var(--text-muted);margin-bottom:4px}
+.calendar-day__event{font-size:0.68rem;padding:2px 6px;border-radius:3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.calendar-day__event--guide{background:rgba(52,152,219,0.2);color:#5dade2}
+.calendar-day__event--glossary{background:rgba(243,156,18,0.2);color:#f5b041}
+.calendar-day__event--report{background:rgba(39,174,96,0.2);color:#58d68d}
+.calendar-day__event--tutorial{background:rgba(155,89,182,0.2);color:#bb8fce}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal{background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;width:90%;max-width:700px;max-height:85vh;overflow-y:auto;padding:28px 32px}
+.modal__title{font-family:var(--font-display);font-size:1rem;margin-bottom:20px;color:var(--text-primary)}
+.modal__actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;padding-top:16px;border-top:1px solid var(--border)}
+
+/* Responsive helpers */
+.flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}.gap-2{gap:8px}.gap-3{gap:12px}.gap-4{gap:16px}
+.justify-between{justify-content:space-between}.flex-1{flex:1}.mb-2{margin-bottom:8px}.mb-4{margin-bottom:16px}.mb-6{margin-bottom:24px}
+.text-sm{font-size:0.82rem}.text-xs{font-size:0.75rem}.text-mono{font-family:var(--font-display)}.text-muted{color:var(--text-muted)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* Page header */
+.page-header{margin-bottom:28px}
+.page-header__title{font-size:1.3rem;font-weight:700;margin-bottom:4px}
+.page-header__sub{color:var(--text-muted);font-size:0.88rem}
+
+/* Empty state */
+.empty{text-align:center;padding:48px 24px;color:var(--text-muted)}
+.empty__icon{font-size:2.5rem;margin-bottom:12px;opacity:0.4}
+.empty__text{font-size:0.92rem;margin-bottom:16px}
+
+/* Toast */
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 20px;border-radius:var(--radius);font-size:0.85rem;font-weight:500;animation:slideIn 0.3s ease;box-shadow:0 8px 24px rgba(0,0,0,0.3)}
+.toast--success{background:var(--success);color:#fff}
+.toast--error{background:var(--danger);color:#fff}
+.toast--info{background:var(--info);color:#fff}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* Generator progress */
+.gen-progress{background:var(--bg-tertiary);border:1px solid var(--border);border-radius:var(--radius);padding:24px;text-align:center}
+.gen-progress__spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px}
+.gen-progress__text{font-family:var(--font-display);font-size:0.88rem;color:var(--text-secondary)}
+.gen-progress__sub{font-size:0.78rem;color:var(--text-muted);margin-top:6px}
+
+/* Skills */
+.skill-card{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;position:relative;transition:all var(--transition)}
+.skill-card:hover{border-color:var(--border-light)}
+.skill-card--active{border-color:rgba(230,126,34,0.3);box-shadow:0 0 0 1px var(--accent-dim)}
+.skill-card--disabled{opacity:0.5}
+.skill-card__header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.skill-card__name{font-weight:600;font-size:0.92rem;color:var(--text-primary)}
+.skill-card__desc{font-size:0.8rem;color:var(--text-muted);line-height:1.5;margin-bottom:10px}
+.skill-card__footer{display:flex;align-items:center;justify-content:space-between}
+.skill-cat{font-family:var(--font-display);font-size:0.65rem;padding:2px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:0.06em}
+.skill-cat--on-page{background:rgba(52,152,219,0.12);color:#5dade2}
+.skill-cat--audit{background:rgba(243,156,18,0.12);color:#f5b041}
+.skill-cat--technical{background:rgba(155,89,182,0.12);color:#bb8fce}
+.skill-cat--strategy{background:rgba(39,174,96,0.12);color:#58d68d}
+.skill-cat--off-page{background:rgba(230,126,34,0.12);color:#e67e22}
+.skill-cat--custom{background:rgba(231,76,60,0.12);color:#e74c3c}
+.toggle{position:relative;width:38px;height:20px;background:var(--bg-elevated);border-radius:10px;cursor:pointer;transition:background var(--transition);border:1px solid var(--border);flex-shrink:0}
+.toggle--on{background:var(--accent);border-color:var(--accent)}
+.toggle__dot{position:absolute;top:2px;left:2px;width:14px;height:14px;background:#fff;border-radius:50%;transition:transform var(--transition)}
+.toggle--on .toggle__dot{transform:translateX(18px)}
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.skill-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}
+.skill-chip{font-family:var(--font-display);font-size:0.72rem;padding:4px 10px;border-radius:12px;cursor:pointer;border:1px solid var(--border);color:var(--text-muted);transition:all var(--transition);user-select:none}
+.skill-chip:hover{border-color:var(--border-light);color:var(--text-secondary)}
+.skill-chip--active{background:var(--accent-dim);border-color:rgba(230,126,34,0.3);color:var(--accent)}
+.prompt-preview{background:var(--bg-tertiary);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;font-family:var(--font-display);font-size:0.75rem;color:var(--text-muted);max-height:200px;overflow-y:auto;line-height:1.6;white-space:pre-wrap}
+/* Channel cards */
+.ch-card{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;position:relative;transition:all var(--transition)}
+.ch-card:hover{border-color:var(--border-light)}
+.ch-card--active{border-color:rgba(230,126,34,0.3);box-shadow:0 0 0 1px var(--accent-dim)}
+.ch-card--disabled{opacity:0.5}
+.ch-card__icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;flex-shrink:0}
+.ch-card__icon--wordpress{background:rgba(33,117,155,0.15);color:#2196F3}
+.ch-card__icon--custom-api{background:rgba(156,39,176,0.15);color:#CE93D8}
+.ch-card__icon--webhook{background:rgba(230,126,34,0.15);color:#e67e22}
+.ch-card__icon--html-export{background:rgba(76,175,80,0.15);color:#81C784}
+.ch-card__icon--markdown-export{background:rgba(121,85,72,0.15);color:#BCAAA4}
+.ch-type{font-family:var(--font-display);font-size:0.65rem;padding:2px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:0.06em;background:rgba(255,255,255,0.05);color:var(--text-muted)}
+.publish-channel-btn{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:all var(--transition);width:100%;text-align:left}
+.publish-channel-btn:hover{border-color:var(--accent);background:var(--accent-dim)}
+.publish-channel-btn--disabled{opacity:0.4;cursor:not-allowed}
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback, useRef } = React;
+const API = 'http://localhost:3456/api';
+
+// ============ TOAST SYSTEM ============
+function ToastContainer({ toasts }) {
+  return (
+    <div className="toast-container">
+      {toasts.map(t => <div key={t.id} className={`toast toast--${t.type}`}>{t.msg}</div>)}
+    </div>
+  );
+}
+
+// ============ APP ============
+function App() {
+  const [page, setPage] = useState('dashboard');
+  const [stats, setStats] = useState(null);
+  const [articles, setArticles] = useState([]);
+  const [calendar, setCalendar] = useState([]);
+  const [config, setConfig] = useState({});
+  const [skills, setSkills] = useState([]);
+  const [channels, setChannels] = useState([]);
+  const [toasts, setToasts] = useState([]);
+  const [selectedArticle, setSelectedArticle] = useState(null);
+
+  const toast = useCallback((msg, type = 'success') => {
+    const id = Date.now();
+    setToasts(t => [...t, { id, msg, type }]);
+    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 3500);
+  }, []);
+
+  const reload = useCallback(async () => {
+    try {
+      const [s, a, cal, cfg, sk, ch] = await Promise.all([
+        fetch(`${API}/stats`).then(r => r.json()),
+        fetch(`${API}/articles`).then(r => r.json()),
+        fetch(`${API}/calendar`).then(r => r.json()),
+        fetch(`${API}/config`).then(r => r.json()),
+        fetch(`${API}/skills`).then(r => r.json()),
+        fetch(`${API}/channels`).then(r => r.json()),
+      ]);
+      setStats(s); setArticles(a); setCalendar(cal); setConfig(cfg); setSkills(sk); setChannels(ch);
+    } catch (e) { toast('Failed to connect to server', 'error'); }
+  }, [toast]);
+
+  useEffect(() => { reload(); }, [reload]);
+
+  const navItems = [
+    { key: 'dashboard', icon: '◈', label: 'Dashboard' },
+    { key: 'generate', icon: '⚡', label: 'Generate' },
+    { key: 'articles', icon: '◱', label: 'Articles', badge: stats?.totalArticles },
+    { key: 'skills', icon: '◆', label: 'Skills', badge: stats?.activeSkills },
+    { key: 'channels', icon: '⇢', label: 'Channels', badge: stats?.activeChannels },
+    { key: 'calendar', icon: '▦', label: 'Calendar', badge: stats?.scheduled },
+    { key: 'settings', icon: '⚙', label: 'Settings' },
+  ];
+
+  return (
+    <div className="app">
+      <div className="topbar">
+        <div className="topbar__logo">
+          <span className="topbar__logo-mro">MRO</span>
+          <span className="topbar__logo-port">Port</span>
+          <span className="topbar__logo-sub">Writer</span>
+        </div>
+        <div className="topbar__right">
+          <span className="topbar__status">System Online</span>
+        </div>
+      </div>
+
+      <div className="sidebar">
+        <div className="sidebar__section">
+          <span className="sidebar__label">Navigation</span>
+          {navItems.map(n => (
+            <div key={n.key} className={`nav-item ${page === n.key ? 'nav-item--active' : ''}`} onClick={() => setPage(n.key)}>
+              <span className="nav-item__icon">{n.icon}</span>
+              {n.label}
+              {n.badge > 0 && <span className="nav-item__badge">{n.badge}</span>}
+            </div>
+          ))}
+        </div>
+        <div className="sidebar__section" style={{marginTop:'auto',borderTop:'1px solid var(--border)',paddingTop:12}}>
+          <span className="sidebar__label">Quick Stats</span>
+          <div style={{padding:'4px 12px',fontSize:'0.78rem',color:'var(--text-muted)'}}>
+            <div className="flex justify-between mb-2"><span>Drafts</span><span className="text-mono" style={{color:'var(--warning)'}}>{stats?.drafts || 0}</span></div>
+            <div className="flex justify-between mb-2"><span>Published</span><span className="text-mono" style={{color:'var(--success)'}}>{stats?.published || 0}</span></div>
+            <div className="flex justify-between mb-2"><span>Skills</span><span className="text-mono" style={{color:'var(--accent)'}}>{stats?.activeSkills || 0}/{stats?.totalSkills || 0}</span></div>
+            <div className="flex justify-between mb-2"><span>Channels</span><span className="text-mono" style={{color:'#5dade2'}}>{stats?.activeChannels || 0}/{stats?.totalChannels || 0}</span></div>
+            <div className="flex justify-between"><span>Tokens Used</span><span className="text-mono">{stats?.totalTokens?.toLocaleString() || 0}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div className="main">
+        {page === 'dashboard' && <DashboardPage stats={stats} articles={articles} setPage={setPage} setSelectedArticle={setSelectedArticle} />}
+        {page === 'generate' && <GeneratePage toast={toast} reload={reload} skills={skills} />}
+        {page === 'articles' && <ArticlesPage articles={articles} toast={toast} reload={reload} setSelectedArticle={setSelectedArticle} config={config} channels={channels} />}
+        {page === 'skills' && <SkillsPage skills={skills} toast={toast} reload={reload} />}
+        {page === 'channels' && <ChannelsPage channels={channels} toast={toast} reload={reload} />}
+        {page === 'calendar' && <CalendarPage calendar={calendar} articles={articles} toast={toast} reload={reload} />}
+        {page === 'settings' && <SettingsPage config={config} toast={toast} reload={reload} />}
+      </div>
+
+      {selectedArticle && <ArticleModal article={selectedArticle} onClose={() => setSelectedArticle(null)} toast={toast} reload={reload} config={config} />}
+      <ToastContainer toasts={toasts} />
+    </div>
+  );
+}
+
+// ============ DASHBOARD ============
+function DashboardPage({ stats, articles, setPage, setSelectedArticle }) {
+  const recent = (articles || []).slice(0, 6);
+  return (
+    <div>
+      <div className="page-header">
+        <h1 className="page-header__title">Dashboard</h1>
+        <p className="page-header__sub">Content operations overview</p>
+      </div>
+
+      <div className="stats-grid">
+        <div className="stat-card stat-card--accent">
+          <div className="stat-card__label">Total Articles</div>
+          <div className="stat-card__value">{stats?.totalArticles || 0}</div>
+          <div className="stat-card__sub">all time</div>
+        </div>
+        <div className="stat-card stat-card--warning">
+          <div className="stat-card__label">Drafts</div>
+          <div className="stat-card__value">{stats?.drafts || 0}</div>
+          <div className="stat-card__sub">pending review</div>
+        </div>
+        <div className="stat-card stat-card--success">
+          <div className="stat-card__label">Published</div>
+          <div className="stat-card__value">{stats?.published || 0}</div>
+          <div className="stat-card__sub">live on WordPress</div>
+        </div>
+        <div className="stat-card stat-card--info">
+          <div className="stat-card__label">Scheduled</div>
+          <div className="stat-card__value">{stats?.scheduled || 0}</div>
+          <div className="stat-card__sub">in calendar</div>
+        </div>
+      </div>
+
+      <div className="grid-2">
+        <div className="panel">
+          <div className="panel__header">
+            <span className="panel__title">Content by Category</span>
+          </div>
+          {stats?.byCategory && Object.entries(stats.byCategory).map(([cat, count]) => (
+            <div key={cat} className="flex items-center justify-between" style={{padding:'8px 0',borderBottom:'1px solid var(--border)'}}>
+              <span className={`cat-badge cat-badge--${cat}`}>{cat}</span>
+              <span className="text-mono text-sm" style={{color:'var(--text-secondary)'}}>{count}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="panel">
+          <div className="panel__header">
+            <span className="panel__title">Quick Actions</span>
+          </div>
+          <div className="flex-col gap-3">
+            <button className="btn btn--primary" style={{width:'100%',justifyContent:'center'}} onClick={() => setPage('generate')}>⚡ Generate New Article</button>
+            <button className="btn btn--secondary" style={{width:'100%',justifyContent:'center'}} onClick={() => setPage('articles')}>◱ View All Articles</button>
+            <button className="btn btn--secondary" style={{width:'100%',justifyContent:'center'}} onClick={() => setPage('calendar')}>▦ Content Calendar</button>
+          </div>
+        </div>
+      </div>
+
+      <div className="panel">
+        <div className="panel__header">
+          <span className="panel__title">Recent Articles</span>
+          <span className="panel__action" onClick={() => setPage('articles')}>View All →</span>
+        </div>
+        {recent.length === 0 ? (
+          <div className="empty"><div className="empty__icon">◱</div><div className="empty__text">No articles yet. Generate your first one!</div></div>
+        ) : (
+          <div className="table-wrap"><table>
+            <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Created</th></tr></thead>
+            <tbody>{recent.map(a => (
+              <tr key={a.id} style={{cursor:'pointer'}} onClick={() => setSelectedArticle(a)}>
+                <td style={{color:'var(--text-primary)',fontWeight:500}}>{a.title?.slice(0, 60)}{a.title?.length > 60 ? '…' : ''}</td>
+                <td><span className={`cat-badge cat-badge--${a.category}`}>{a.category}</span></td>
+                <td><span className={`status-badge status-badge--${a.status}`}>{a.status}</span></td>
+                <td className="text-mono text-xs text-muted">{new Date(a.createdAt).toLocaleDateString()}</td>
+              </tr>
+            ))}</tbody>
+          </table></div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============ GENERATE ============
+function GeneratePage({ toast, reload, skills }) {
+  const [mode, setMode] = useState('single'); // 'single' | 'batch'
+  const [keyword, setKeyword] = useState('');
+  const [batchKeywords, setBatchKeywords] = useState('');
+  const [category, setCategory] = useState('guide');
+  const [instructions, setInstructions] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [progress, setProgress] = useState('');
+  const [result, setResult] = useState(null);
+  const [batchResults, setBatchResults] = useState(null);
+  const [showSkillPicker, setShowSkillPicker] = useState(false);
+  const [selectedSkillIds, setSelectedSkillIds] = useState(() => (skills || []).filter(s => s.enabled).map(s => s.id));
+
+  // Sync when skills load
+  useEffect(() => {
+    if (skills?.length && selectedSkillIds.length === 0) {
+      setSelectedSkillIds(skills.filter(s => s.enabled).map(s => s.id));
+    }
+  }, [skills]);
+
+  const toggleSkill = (id) => {
+    setSelectedSkillIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+  };
+
+  const handleGenerate = async () => {
+    if (mode === 'single' && !keyword.trim()) return toast('Enter a keyword', 'error');
+    if (mode === 'batch' && !batchKeywords.trim()) return toast('Enter keywords (one per line)', 'error');
+
+    setLoading(true); setResult(null); setBatchResults(null);
+
+    try {
+      if (mode === 'single') {
+        setProgress(`Generating article for "${keyword}" with ${selectedSkillIds.length} skills...`);
+        const res = await fetch(`${API}/generate`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ keyword: keyword.trim(), category, customInstructions: instructions, selectedSkillIds }),
+        });
+        const data = await res.json();
+        if (data.error) { toast(data.error, 'error'); } else { setResult(data); toast(`Article generated with ${data.skillsUsed?.length || 0} skills!`); setKeyword(''); }
+      } else {
+        const kws = batchKeywords.split('\n').map(k => k.trim()).filter(Boolean);
+        setProgress(`Batch generating ${kws.length} articles with ${selectedSkillIds.length} skills...`);
+        const res = await fetch(`${API}/generate/batch`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ keywords: kws, category, customInstructions: instructions }),
+        });
+        const data = await res.json();
+        setBatchResults(data);
+        const success = data.results?.filter(r => r.success).length || 0;
+        toast(`Batch complete: ${success}/${kws.length} generated`);
+        setBatchKeywords('');
+      }
+      reload();
+    } catch (e) { toast('Generation failed: ' + e.message, 'error'); }
+    setLoading(false); setProgress('');
+  };
+
+  const activeSkillCount = selectedSkillIds.length;
+
+  return (
+    <div>
+      <div className="page-header">
+        <h1 className="page-header__title">Generate Articles</h1>
+        <p className="page-header__sub">Input keywords, AI generates SEO-optimized content with {activeSkillCount} active skills</p>
+      </div>
+
+      <div className="flex gap-3 mb-6">
+        <button className={`btn ${mode === 'single' ? 'btn--primary' : 'btn--secondary'}`} onClick={() => setMode('single')}>Single Article</button>
+        <button className={`btn ${mode === 'batch' ? 'btn--primary' : 'btn--secondary'}`} onClick={() => setMode('batch')}>Batch Generate</button>
+      </div>
+
+      <div className="grid-2">
+        <div>
+          <div className="panel">
+            <div className="panel__header"><span className="panel__title">{mode === 'single' ? 'Article Settings' : 'Batch Settings'}</span></div>
+
+            {mode === 'single' ? (
+              <div className="form-group">
+                <label className="form-label">Target Keyword</label>
+                <input className="form-input" value={keyword} onChange={e => setKeyword(e.target.value)} placeholder='e.g. "nitrile gloves for food processing"' onKeyDown={e => e.key === 'Enter' && !loading && handleGenerate()} />
+                <div className="form-hint">The primary keyword or topic for this article</div>
+              </div>
+            ) : (
+              <div className="form-group">
+                <label className="form-label">Keywords (one per line)</label>
+                <textarea className="form-textarea" value={batchKeywords} onChange={e => setBatchKeywords(e.target.value)} placeholder={'nitrile gloves buying guide\nsafety vest ANSI standards\nDDP vs FOB shipping\npacking tape comparison'} style={{minHeight:140}} />
+                <div className="form-hint">Each line = one article. Maximum 20 per batch.</div>
+              </div>
+            )}
+
+            <div className="form-group">
+              <label className="form-label">Category</label>
+              <select className="form-select" value={category} onChange={e => setCategory(e.target.value)}>
+                <option value="guide">Buying Guide</option>
+                <option value="glossary">Glossary Term</option>
+                <option value="report">Industry Report</option>
+                <option value="tutorial">Tutorial</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Custom Instructions (optional)</label>
+              <textarea className="form-textarea" value={instructions} onChange={e => setInstructions(e.target.value)} placeholder="Any additional context or requirements..." style={{minHeight:70}} />
+            </div>
+
+            <button className={`btn btn--primary ${loading ? 'btn--loading' : ''}`} style={{width:'100%',justifyContent:'center'}} onClick={handleGenerate} disabled={loading}>
+              {loading ? '...' : mode === 'single' ? '⚡ Generate Article' : `⚡ Generate ${batchKeywords.split('\n').filter(k => k.trim()).length || 0} Articles`}
+            </button>
+          </div>
+
+          {/* Skills Selector */}
+          <div className="panel">
+            <div className="panel__header">
+              <span className="panel__title">Active Skills ({activeSkillCount}/{skills?.length || 0})</span>
+              <span className="panel__action" onClick={() => setShowSkillPicker(!showSkillPicker)}>{showSkillPicker ? 'Collapse' : 'Configure'}</span>
+            </div>
+            <div className="skill-chips">
+              {(skills || []).map(s => (
+                <span key={s.id} className={`skill-chip ${selectedSkillIds.includes(s.id) ? 'skill-chip--active' : ''}`} onClick={() => toggleSkill(s.id)} title={s.description}>
+                  {s.name}
+                </span>
+              ))}
+            </div>
+            {showSkillPicker && (
+              <div style={{marginTop:8}}>
+                <div className="flex gap-2 mb-2">
+                  <button className="btn btn--sm btn--secondary" onClick={() => setSelectedSkillIds((skills||[]).map(s => s.id))}>Select All</button>
+                  <button className="btn btn--sm btn--secondary" onClick={() => setSelectedSkillIds([])}>Deselect All</button>
+                  <button className="btn btn--sm btn--secondary" onClick={() => setSelectedSkillIds((skills||[]).filter(s => s.enabled).map(s => s.id))}>Reset to Defaults</button>
+                </div>
+                <div className="form-hint">Click skill chips above to toggle. These skills inject SEO optimization rules into the AI generation prompt.</div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div>
+          {loading && (
+            <div className="gen-progress">
+              <div className="gen-progress__spinner" />
+              <div className="gen-progress__text">{progress}</div>
+              <div className="gen-progress__sub">This usually takes 15-30 seconds per article...</div>
+            </div>
+          )}
+
+          {result && !loading && (
+            <div className="panel">
+              <div className="panel__header">
+                <span className="panel__title">Generated Article</span>
+                <span className="text-mono text-xs text-muted">{result.tokens} tokens</span>
+              </div>
+              <h3 style={{fontSize:'1.05rem',marginBottom:8,color:'var(--text-primary)'}}>{result.title}</h3>
+              <p className="text-sm text-muted mb-4">{result.metaDescription}</p>
+              <div className="flex gap-2 mb-2">
+                <span className={`cat-badge cat-badge--${result.category}`}>{result.category}</span>
+                <span className="status-badge status-badge--draft">draft</span>
+                {result.readingTime && <span className="text-xs text-muted">{result.readingTime}</span>}
+              </div>
+              {result.skillsUsed?.length > 0 && (
+                <div className="flex gap-2 mb-4" style={{flexWrap:'wrap'}}>
+                  <span className="text-xs text-muted">Skills:</span>
+                  {result.skillsUsed.map(s => <span key={s.id} className="skill-chip skill-chip--active" style={{fontSize:'0.65rem',padding:'2px 6px'}}>{s.name}</span>)}
+                </div>
+              )}
+              <div className="preview" dangerouslySetInnerHTML={{__html: simpleMarkdown(result.content)}} />
+            </div>
+          )}
+
+          {batchResults && !loading && (
+            <div className="panel">
+              <div className="panel__header"><span className="panel__title">Batch Results</span></div>
+              <table><thead><tr><th>Keyword</th><th>Status</th><th>Title</th></tr></thead>
+                <tbody>{batchResults.results?.map((r, i) => (
+                  <tr key={i}>
+                    <td className="text-mono text-sm">{r.keyword}</td>
+                    <td>{r.success ? <span className="status-badge status-badge--published">OK</span> : <span className="status-badge" style={{background:'var(--danger-dim)',color:'var(--danger)'}}>FAIL</span>}</td>
+                    <td className="text-sm">{r.data?.title || r.error || '-'}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          )}
+
+          {!loading && !result && !batchResults && (
+            <div className="panel" style={{textAlign:'center',padding:'48px 24px'}}>
+              <div style={{fontSize:'2.5rem',marginBottom:12,opacity:0.15}}>⚡</div>
+              <div className="text-muted">Enter a keyword and hit Generate.<br/>AI will create a full SEO-optimized article<br/>powered by {activeSkillCount} active skills.</div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============ ARTICLES LIST ============
+function ArticlesPage({ articles, toast, reload, setSelectedArticle, config, channels }) {
+  const [filter, setFilter] = useState('all');
+  const [catFilter, setCatFilter] = useState('all');
+
+  let filtered = articles || [];
+  if (filter !== 'all') filtered = filtered.filter(a => a.status === filter);
+  if (catFilter !== 'all') filtered = filtered.filter(a => a.category === catFilter);
+
+  const handleDelete = async (id, e) => {
+    e.stopPropagation();
+    if (!confirm('Delete this article?')) return;
+    await fetch(`${API}/articles/${id}`, { method: 'DELETE' });
+    toast('Article deleted'); reload();
+  };
+
+  const handlePublish = async (id, e) => {
+    e.stopPropagation();
+    try {
+      const res = await fetch(`${API}/publish/${id}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ wpStatus: 'draft' }),
+      });
+      const data = await res.json();
+      if (data.error) toast(data.error, 'error');
+      else { toast(`Published to WordPress (Draft) — ID: ${data.wpPostId}`); reload(); }
+    } catch (e) { toast('Publish failed', 'error'); }
+  };
+
+  return (
+    <div>
+      <div className="page-header"><h1 className="page-header__title">Articles</h1><p className="page-header__sub">Manage all generated content</p></div>
+
+      <div className="flex items-center gap-3 mb-6" style={{flexWrap:'wrap'}}>
+        {['all','draft','published'].map(f => (
+          <button key={f} className={`btn btn--sm ${filter === f ? 'btn--primary' : 'btn--secondary'}`} onClick={() => setFilter(f)}>{f === 'all' ? 'All' : f.charAt(0).toUpperCase() + f.slice(1)}</button>
+        ))}
+        <span style={{color:'var(--border)'}}>|</span>
+        {['all','guide','glossary','report','tutorial'].map(c => (
+          <button key={c} className={`btn btn--sm ${catFilter === c ? 'btn--primary' : 'btn--secondary'}`} onClick={() => setCatFilter(c)}>{c === 'all' ? 'All Types' : c}</button>
+        ))}
+        <span className="text-mono text-xs text-muted" style={{marginLeft:'auto'}}>{filtered.length} articles</span>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="empty"><div className="empty__icon">◱</div><div className="empty__text">No articles match your filters.</div></div>
+      ) : (
+        <div className="panel panel--flush"><div className="table-wrap"><table>
+          <thead><tr><th>Title</th><th>Keyword</th><th>Category</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+          <tbody>{filtered.map(a => (
+            <tr key={a.id} style={{cursor:'pointer'}} onClick={() => setSelectedArticle(a)}>
+              <td style={{color:'var(--text-primary)',fontWeight:500,maxWidth:280,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{a.title}</td>
+              <td className="text-mono text-xs">{a.keyword}</td>
+              <td><span className={`cat-badge cat-badge--${a.category}`}>{a.category}</span></td>
+              <td><span className={`status-badge status-badge--${a.status}`}>{a.status}</span></td>
+              <td className="text-mono text-xs text-muted">{new Date(a.createdAt).toLocaleDateString()}</td>
+              <td>
+                <div className="flex gap-2">
+                  {a.status === 'draft' && <button className="btn btn--success btn--sm" onClick={e => handlePublish(a.id, e)}>Publish</button>}
+                  <button className="btn btn--danger btn--sm" onClick={e => handleDelete(a.id, e)}>×</button>
+                </div>
+              </td>
+            </tr>
+          ))}</tbody>
+        </table></div></div>
+      )}
+    </div>
+  );
+}
+
+// ============ SKILLS MANAGEMENT ============
+function SkillsPage({ skills, toast, reload }) {
+  const [editingSkill, setEditingSkill] = useState(null);
+  const [showAdd, setShowAdd] = useState(false);
+  const [filterCat, setFilterCat] = useState('all');
+  const [expandedId, setExpandedId] = useState(null);
+
+  const categories = ['all', ...new Set((skills || []).map(s => s.category))];
+  const filtered = filterCat === 'all' ? (skills || []) : (skills || []).filter(s => s.category === filterCat);
+  const enabledCount = (skills || []).filter(s => s.enabled).length;
+
+  const toggleSkill = async (id) => {
+    await fetch(`${API}/skills/${id}/toggle`, { method: 'PATCH' });
+    reload();
+  };
+
+  const deleteSkill = async (id) => {
+    if (!confirm('Delete this custom skill?')) return;
+    const res = await fetch(`${API}/skills/${id}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.error) toast(data.error, 'error');
+    else { toast('Skill deleted'); reload(); }
+  };
+
+  const saveSkill = async (form) => {
+    if (form.id) {
+      await fetch(`${API}/skills/${form.id}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      toast('Skill updated');
+    } else {
+      await fetch(`${API}/skills`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      toast('Skill created');
+    }
+    reload(); setEditingSkill(null); setShowAdd(false);
+  };
+
+  return (
+    <div>
+      <div className="page-header">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="page-header__title">SEO Skills</h1>
+            <p className="page-header__sub">{enabledCount} of {(skills||[]).length} skills active — these inject SEO rules into AI generation</p>
+          </div>
+          <button className="btn btn--primary" onClick={() => { setShowAdd(true); setEditingSkill({ name: '', description: '', category: 'custom', prompt: '', enabled: true }); }}>+ Add Skill</button>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3 mb-6" style={{flexWrap:'wrap'}}>
+        {categories.map(c => (
+          <button key={c} className={`btn btn--sm ${filterCat === c ? 'btn--primary' : 'btn--secondary'}`} onClick={() => setFilterCat(c)}>
+            {c === 'all' ? `All (${(skills||[]).length})` : c}
+          </button>
+        ))}
+      </div>
+
+      <div className="skills-grid">
+        {filtered.map(s => (
+          <div key={s.id} className={`skill-card ${s.enabled ? 'skill-card--active' : 'skill-card--disabled'}`}>
+            <div className="skill-card__header">
+              <div>
+                <div className="skill-card__name">{s.name}</div>
+                {s.builtIn && <span className="text-xs text-muted" style={{fontFamily:'var(--font-display)'}}>BUILT-IN</span>}
+              </div>
+              <div className={`toggle ${s.enabled ? 'toggle--on' : ''}`} onClick={() => toggleSkill(s.id)}>
+                <div className="toggle__dot" />
+              </div>
+            </div>
+            <div className="skill-card__desc">{s.description}</div>
+            <div className="skill-card__footer">
+              <span className={`skill-cat skill-cat--${s.category}`}>{s.category}</span>
+              <div className="flex gap-2">
+                <button className="btn btn--secondary btn--sm" onClick={() => setExpandedId(expandedId === s.id ? null : s.id)}>
+                  {expandedId === s.id ? 'Hide' : 'View'}
+                </button>
+                <button className="btn btn--secondary btn--sm" onClick={() => { setEditingSkill({...s}); setShowAdd(true); }}>Edit</button>
+                {!s.builtIn && <button className="btn btn--danger btn--sm" onClick={() => deleteSkill(s.id)}>Del</button>}
+              </div>
+            </div>
+            {expandedId === s.id && (
+              <div style={{marginTop:12}}>
+                <div className="form-label">Prompt Instructions</div>
+                <div className="prompt-preview">{s.prompt}</div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {filtered.length === 0 && (
+        <div className="empty"><div className="empty__icon">◆</div><div className="empty__text">No skills match this filter.</div></div>
+      )}
+
+      {/* Skill Edit/Add Modal */}
+      {(showAdd || editingSkill) && editingSkill && (
+        <SkillModal
+          skill={editingSkill}
+          onSave={saveSkill}
+          onClose={() => { setEditingSkill(null); setShowAdd(false); }}
+        />
+      )}
+    </div>
+  );
+}
+
+function SkillModal({ skill, onSave, onClose }) {
+  const [form, setForm] = useState({ ...skill });
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()} style={{maxWidth:700}}>
+        <div className="modal__title">{form.id && !form.id.startsWith('custom-') ? `Edit: ${form.name}` : form.id ? 'Edit Custom Skill' : 'Create New Skill'}</div>
+
+        <div className="grid-2">
+          <div className="form-group">
+            <label className="form-label">Skill Name</label>
+            <input className="form-input" value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="e.g. Local SEO Optimizer" />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Category</label>
+            <select className="form-select" value={form.category || 'custom'} onChange={e => setForm({...form, category: e.target.value})}>
+              <option value="on-page">On-Page</option>
+              <option value="off-page">Off-Page</option>
+              <option value="technical">Technical</option>
+              <option value="strategy">Strategy</option>
+              <option value="audit">Audit</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="form-group">
+          <label className="form-label">Description</label>
+          <input className="form-input" value={form.description} onChange={e => setForm({...form, description: e.target.value})} placeholder="What does this skill do?" />
+        </div>
+
+        <div className="form-group">
+          <label className="form-label">Prompt Instructions</label>
+          <textarea className="form-textarea" value={form.prompt} onChange={e => setForm({...form, prompt: e.target.value})} placeholder="Enter the SEO rules and optimization instructions that will be injected into the AI system prompt when generating articles..." style={{minHeight:200,fontFamily:'var(--font-display)',fontSize:'0.82rem'}} />
+          <div className="form-hint">These instructions are injected into the AI system prompt. Write clear, actionable SEO rules. The AI will apply them when generating every article.</div>
+        </div>
+
+        <div className="modal__actions">
+          <button className="btn btn--secondary" onClick={onClose}>Cancel</button>
+          <button className="btn btn--primary" onClick={() => onSave(form)} disabled={!form.name || !form.prompt}>Save Skill</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============ CHANNELS MANAGEMENT ============
+function ChannelsPage({ channels, toast, reload }) {
+  const [editingChannel, setEditingChannel] = useState(null);
+  const [showAdd, setShowAdd] = useState(false);
+
+  const enabledCount = (channels || []).filter(c => c.enabled).length;
+
+  const toggleChannel = async (id) => {
+    await fetch(`${API}/channels/${id}/toggle`, { method: 'PATCH' });
+    reload();
+  };
+
+  const deleteChannel = async (id) => {
+    if (!confirm('Delete this channel?')) return;
+    const res = await fetch(`${API}/channels/${id}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.error) toast(data.error, 'error');
+    else { toast('Channel deleted'); reload(); }
+  };
+
+  const saveChannel = async (form) => {
+    if (form.id) {
+      await fetch(`${API}/channels/${form.id}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      toast('Channel updated');
+    } else {
+      await fetch(`${API}/channels`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      toast('Channel created');
+    }
+    reload(); setEditingChannel(null); setShowAdd(false);
+  };
+
+  const configFields = {
+    wordpress: [
+      { key: 'siteUrl', label: 'Site URL', placeholder: 'https://www.mroport.com' },
+      { key: 'username', label: 'Username', placeholder: 'admin' },
+      { key: 'appPassword', label: 'Application Password', placeholder: 'xxxx xxxx xxxx xxxx', type: 'password' },
+    ],
+    'custom-api': [
+      { key: 'endpoint', label: 'API Endpoint', placeholder: 'https://your-site.com/api/posts' },
+      { key: 'method', label: 'HTTP Method', placeholder: 'POST' },
+      { key: 'headers', label: 'Headers (JSON)', placeholder: '{"Content-Type": "application/json", "Authorization": "Bearer TOKEN"}', multiline: true },
+      { key: 'bodyTemplate', label: 'Body Template (JSON with {{title}}, {{content}}, {{slug}}, {{metaDescription}}, {{markdown}}, {{category}}, {{tags}})', placeholder: '{"title": "{{title}}", "body": "{{content}}"}', multiline: true },
+    ],
+    webhook: [
+      { key: 'webhookUrl', label: 'Webhook URL', placeholder: 'https://hooks.zapier.com/...' },
+      { key: 'secret', label: 'Secret (optional)', placeholder: 'webhook-secret', type: 'password' },
+    ],
+    'html-export': [
+      { key: 'outputDir', label: 'Output Directory', placeholder: './exports' },
+    ],
+    'markdown-export': [
+      { key: 'outputDir', label: 'Output Directory', placeholder: './exports' },
+    ],
+  };
+
+  return (
+    <div>
+      <div className="page-header">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="page-header__title">Publish Channels</h1>
+            <p className="page-header__sub">{enabledCount} of {(channels||[]).length} channels active — articles can be published to any enabled channel</p>
+          </div>
+          <button className="btn btn--primary" onClick={() => { setShowAdd(true); setEditingChannel({ name: '', type: 'custom-api', icon: '{}', description: '', config: {}, enabled: true }); }}>+ Add Channel</button>
+        </div>
+      </div>
+
+      <div className="skills-grid">
+        {(channels || []).map(c => (
+          <div key={c.id} className={`ch-card ${c.enabled ? 'ch-card--active' : 'ch-card--disabled'}`}>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-3">
+                <div className={`ch-card__icon ch-card__icon--${c.type}`}>{c.icon}</div>
+                <div>
+                  <div style={{fontWeight:600,fontSize:'0.92rem',color:'var(--text-primary)'}}>{c.name}</div>
+                  {c.builtIn && <span className="text-xs text-muted" style={{fontFamily:'var(--font-display)'}}>BUILT-IN</span>}
+                </div>
+              </div>
+              <div className={`toggle ${c.enabled ? 'toggle--on' : ''}`} onClick={() => toggleChannel(c.id)}>
+                <div className="toggle__dot" />
+              </div>
+            </div>
+            <div className="skill-card__desc">{c.description}</div>
+            <div className="flex items-center justify-between" style={{marginTop:10}}>
+              <span className="ch-type">{c.type}</span>
+              <div className="flex gap-2">
+                <button className="btn btn--secondary btn--sm" onClick={() => { setEditingChannel({...c}); setShowAdd(true); }}>Configure</button>
+                {!c.builtIn && <button className="btn btn--danger btn--sm" onClick={() => deleteChannel(c.id)}>Del</button>}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {(channels||[]).length === 0 && (
+        <div className="empty"><div className="empty__icon">⇢</div><div className="empty__text">No publish channels configured.</div></div>
+      )}
+
+      {/* Channel Edit/Add Modal */}
+      {(showAdd || editingChannel) && editingChannel && (
+        <div className="modal-overlay" onClick={() => { setEditingChannel(null); setShowAdd(false); }}>
+          <div className="modal" onClick={e => e.stopPropagation()} style={{maxWidth:650}}>
+            <div className="modal__title">{editingChannel.id ? `Configure: ${editingChannel.name}` : 'Add New Channel'}</div>
+
+            <div className="grid-2">
+              <div className="form-group">
+                <label className="form-label">Channel Name</label>
+                <input className="form-input" value={editingChannel.name} onChange={e => setEditingChannel({...editingChannel, name: e.target.value})} placeholder="My Custom CMS" />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Type</label>
+                <select className="form-select" value={editingChannel.type} onChange={e => setEditingChannel({...editingChannel, type: e.target.value, config: {}})}>
+                  <option value="wordpress">WordPress</option>
+                  <option value="custom-api">Custom API</option>
+                  <option value="webhook">Webhook</option>
+                  <option value="html-export">HTML Export</option>
+                  <option value="markdown-export">Markdown Export</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Description</label>
+              <input className="form-input" value={editingChannel.description} onChange={e => setEditingChannel({...editingChannel, description: e.target.value})} placeholder="What is this channel for?" />
+            </div>
+
+            <div style={{borderTop:'1px solid var(--border)',margin:'16px 0',paddingTop:16}}>
+              <div className="form-label" style={{marginBottom:12,fontWeight:600}}>Channel Settings</div>
+              {(configFields[editingChannel.type] || []).map(f => (
+                <div className="form-group" key={f.key}>
+                  <label className="form-label">{f.label}</label>
+                  {f.multiline ? (
+                    <textarea className="form-textarea" value={editingChannel.config?.[f.key] || ''} onChange={e => setEditingChannel({...editingChannel, config: {...(editingChannel.config||{}), [f.key]: e.target.value}})} placeholder={f.placeholder} style={{minHeight:80,fontFamily:'var(--font-display)',fontSize:'0.82rem'}} />
+                  ) : (
+                    <input className="form-input" type={f.type || 'text'} value={editingChannel.config?.[f.key] || ''} onChange={e => setEditingChannel({...editingChannel, config: {...(editingChannel.config||{}), [f.key]: e.target.value}})} placeholder={f.placeholder} />
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div className="modal__actions">
+              <button className="btn btn--secondary" onClick={() => { setEditingChannel(null); setShowAdd(false); }}>Cancel</button>
+              <button className="btn btn--primary" onClick={() => saveChannel(editingChannel)} disabled={!editingChannel.name}>Save Channel</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============ CALENDAR ============
+function CalendarPage({ calendar, articles, toast, reload }) {
+  const [currentMonth, setCurrentMonth] = useState(new Date());
+  const [showAdd, setShowAdd] = useState(null); // date string or null
+  const [newEntry, setNewEntry] = useState({ keyword: '', category: 'guide' });
+
+  const year = currentMonth.getFullYear();
+  const month = currentMonth.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = new Date().toISOString().split('T')[0];
+  const days = [];
+  for (let i = 0; i < firstDay; i++) days.push({ day: new Date(year, month, -firstDay + i + 1).getDate(), other: true });
+  for (let d = 1; d <= daysInMonth; d++) days.push({ day: d, other: false, date: `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}` });
+
+  const calendarMap = {};
+  (calendar || []).forEach(e => { if (!calendarMap[e.scheduledDate]) calendarMap[e.scheduledDate] = []; calendarMap[e.scheduledDate].push(e); });
+
+  const addEntry = async () => {
+    if (!newEntry.keyword.trim()) return;
+    await fetch(`${API}/calendar`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...newEntry, scheduledDate: showAdd, status: 'scheduled' }),
+    });
+    toast('Added to calendar'); reload(); setShowAdd(null); setNewEntry({ keyword: '', category: 'guide' });
+  };
+
+  const deleteEntry = async (id) => {
+    await fetch(`${API}/calendar/${id}`, { method: 'DELETE' });
+    toast('Removed from calendar'); reload();
+  };
+
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  return (
+    <div>
+      <div className="page-header"><h1 className="page-header__title">Content Calendar</h1><p className="page-header__sub">Plan and schedule your content pipeline</p></div>
+
+      <div className="panel">
+        <div className="flex items-center justify-between mb-4">
+          <button className="btn btn--secondary btn--sm" onClick={() => setCurrentMonth(new Date(year, month - 1))}>← Prev</button>
+          <span className="text-mono" style={{fontSize:'1rem'}}>{monthNames[month]} {year}</span>
+          <button className="btn btn--secondary btn--sm" onClick={() => setCurrentMonth(new Date(year, month + 1))}>Next →</button>
+        </div>
+
+        <div className="calendar-grid">
+          {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => <div key={d} className="calendar-header">{d}</div>)}
+          {days.map((d, i) => (
+            <div key={i} className={`calendar-day ${d.other ? 'calendar-day--other' : ''} ${d.date === today ? 'calendar-day--today' : ''}`}
+              onClick={() => !d.other && setShowAdd(d.date)}>
+              <div className="calendar-day__num">{d.day}</div>
+              {d.date && calendarMap[d.date]?.map(e => (
+                <div key={e.id} className={`calendar-day__event calendar-day__event--${e.category}`}
+                  onClick={ev => { ev.stopPropagation(); if(confirm(`Delete "${e.keyword}"?`)) deleteEntry(e.id); }}>
+                  {e.keyword}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {showAdd && (
+        <div className="modal-overlay" onClick={() => setShowAdd(null)}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <div className="modal__title">Schedule Content — {showAdd}</div>
+            <div className="form-group">
+              <label className="form-label">Keyword / Topic</label>
+              <input className="form-input" value={newEntry.keyword} onChange={e => setNewEntry({...newEntry, keyword: e.target.value})} placeholder="Enter keyword..." />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Category</label>
+              <select className="form-select" value={newEntry.category} onChange={e => setNewEntry({...newEntry, category: e.target.value})}>
+                <option value="guide">Buying Guide</option><option value="glossary">Glossary</option><option value="report">Report</option><option value="tutorial">Tutorial</option>
+              </select>
+            </div>
+            <div className="modal__actions">
+              <button className="btn btn--secondary" onClick={() => setShowAdd(null)}>Cancel</button>
+              <button className="btn btn--primary" onClick={addEntry}>Add to Calendar</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============ SETTINGS ============
+function SettingsPage({ config, toast, reload }) {
+  const [form, setForm] = useState({ ...config });
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState(null);
+  const [providers, setProviders] = useState({});
+  const [keySaved, setKeySaved] = useState(false);
+
+  // Only update form from config for non-sensitive fields
+  useEffect(() => {
+    setForm(prev => ({
+      ...config,
+      // Preserve user-typed keys; only use config value on first load
+      aiApiKey: prev.aiApiKey && !prev.aiApiKey.startsWith('***') ? prev.aiApiKey : '',
+    }));
+    // If config has a masked key, it means a key is saved on server
+    setKeySaved(!!config.aiApiKey && config.aiApiKey.startsWith('***'));
+  }, [config]);
+
+  useEffect(() => {
+    fetch(`${API}/providers`).then(r => r.json()).then(setProviders).catch(() => {});
+  }, []);
+
+  const currentProvider = providers[form.aiProvider] || providers.qwen || {};
+
+  const save = async () => {
+    const payload = { ...form };
+    // Don't send empty key (would erase the saved one)
+    if (!payload.aiApiKey) delete payload.aiApiKey;
+    await fetch(`${API}/config`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (form.aiApiKey) setKeySaved(true);
+    setForm(prev => ({ ...prev, aiApiKey: '' }));
+    toast('Settings saved!'); reload();
+  };
+
+  const testConnection = async () => {
+    setTesting(true); setTestResult(null);
+    try {
+      const res = await fetch(`${API}/test-connection`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+      });
+      const data = await res.json();
+      setTestResult(data);
+      if (data.success) toast(data.message);
+      else toast('连接测试失败', 'error');
+    } catch (e) { toast('测试失败: ' + e.message, 'error'); }
+    setTesting(false);
+  };
+
+  const handleProviderChange = (provider) => {
+    const p = providers[provider] || {};
+    setForm({ ...form, aiProvider: provider, aiModel: p.defaultModel || '', aiBaseUrl: '' });
+    setTestResult(null);
+  };
+
+  return (
+    <div>
+      <div className="page-header"><h1 className="page-header__title">Settings</h1><p className="page-header__sub">Configure AI provider for content generation</p></div>
+
+      <div className="grid-2">
+        <div className="panel">
+          <div className="panel__header"><span className="panel__title">AI Model Configuration</span></div>
+
+          <div className="form-group">
+            <label className="form-label">AI Provider</label>
+            <select className="form-select" value={form.aiProvider || 'qwen'} onChange={e => handleProviderChange(e.target.value)}>
+              {Object.entries(providers).map(([key, p]) => (
+                <option key={key} value={key}>{p.name}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">API Key {keySaved && !form.aiApiKey && <span style={{color:'var(--success)',fontSize:'0.75rem',fontWeight:400}}> (已保存 {config.aiApiKey})</span>}</label>
+            <input className="form-input" type="password" value={form.aiApiKey || ''} onChange={e => setForm({...form, aiApiKey: e.target.value})} placeholder={keySaved ? 'Key 已保存，留空保持不变，输入新 Key 则替换' : (currentProvider.keyPlaceholder || 'sk-...')} />
+            <div className="form-hint">{currentProvider.keyHint || 'Enter your API key'}</div>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Model</label>
+            {currentProvider.models?.length > 0 ? (
+              <select className="form-select" value={form.aiModel || currentProvider.defaultModel || ''} onChange={e => setForm({...form, aiModel: e.target.value})}>
+                {currentProvider.models.map(m => (
+                  <option key={m} value={m}>{m}{m === currentProvider.defaultModel ? ' (Recommended)' : ''}</option>
+                ))}
+              </select>
+            ) : (
+              <input className="form-input" value={form.aiModel || ''} onChange={e => setForm({...form, aiModel: e.target.value})} placeholder="Enter model name" />
+            )}
+          </div>
+
+          {(form.aiProvider === 'custom' || form.aiProvider === 'ollama') && (
+            <div className="form-group">
+              <label className="form-label">API Base URL</label>
+              <input className="form-input" value={form.aiBaseUrl || ''} onChange={e => setForm({...form, aiBaseUrl: e.target.value})} placeholder={currentProvider.baseUrl || 'https://api.example.com/v1'} />
+              <div className="form-hint">OpenAI-compatible API endpoint</div>
+            </div>
+          )}
+
+          <div className="form-group">
+            <label className="form-label">Default Author</label>
+            <input className="form-input" value={form.defaultAuthor || ''} onChange={e => setForm({...form, defaultAuthor: e.target.value})} />
+          </div>
+        </div>
+
+        <div>
+          <div className="panel">
+            <div className="panel__header"><span className="panel__title">连接测试</span></div>
+            <p className="text-sm text-muted mb-4">保存设置后，点击下方按钮测试 AI 模型连接是否正常。</p>
+            <button className={`btn btn--secondary ${testing ? 'btn--loading' : ''}`} style={{width:'100%',justifyContent:'center'}} onClick={testConnection} disabled={testing}>
+              {testing ? '...' : '测试 AI 连接'}
+            </button>
+            {testResult && (
+              <div style={{marginTop:12,padding:'12px 16px',background: testResult.success ? 'var(--success-dim)' : 'var(--danger-dim)',border: `1px solid ${testResult.success ? 'rgba(39,174,96,0.2)' : 'rgba(231,76,60,0.2)'}`,borderRadius:'var(--radius)',fontSize:'0.82rem'}}>
+                <div style={{fontWeight:600,marginBottom:6,color: testResult.success ? 'var(--success)' : 'var(--danger)'}}>
+                  {testResult.success ? '连接成功' : '连接失败'}
+                </div>
+                {testResult.success ? (
+                  <div className="text-muted" style={{lineHeight:1.7}}>
+                    <div>供应商: {testResult.provider}</div>
+                    <div>模型: {testResult.model}</div>
+                    <div>端点: <span className="text-mono" style={{fontSize:'0.75rem'}}>{testResult.baseURL}</span></div>
+                    {testResult.isCodingPlanKey && <div style={{color:'var(--warning)',marginTop:4}}>使用 Coding Plan 专属端点</div>}
+                    <div style={{marginTop:6}}>AI 回复: {testResult.reply}</div>
+                  </div>
+                ) : (
+                  <div style={{color:'var(--text-secondary)',lineHeight:1.7,whiteSpace:'pre-wrap'}}>{testResult.error}</div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="panel">
+            <div className="panel__header"><span className="panel__title">使用帮助</span></div>
+            <div className="text-sm text-muted" style={{lineHeight:1.8}}>
+              <p style={{marginBottom:12}}>如果使用<strong style={{color:'var(--text-secondary)'}}>通义千问 (Qwen)</strong>，请前往 <a href="https://bailian.console.aliyun.com" target="_blank">bailian.console.aliyun.com</a> 获取 API Key。</p>
+              <p style={{marginBottom:12,padding:'8px 12px',background:'var(--warning-dim)',borderRadius:'var(--radius)',color:'var(--warning)',fontSize:'0.8rem'}}>注意：Coding Plan 专属 Key（sk-sp-开头）仅限编程工具使用，可能不支持文章生成。建议使用"通用 API Key"（sk-开头，不带 sp）。</p>
+              <p style={{marginBottom:12}}>发布目标（WordPress、自定义 API 等）请在 <strong style={{color:'var(--text-secondary)'}}>Channels</strong> 页面配置。</p>
+              <p>如果不确定选哪个模型，<strong style={{color:'var(--text-secondary)'}}>qwen-plus</strong> 在质量和成本之间取得了很好的平衡。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{textAlign:'right',marginTop:16}}>
+        <button className="btn btn--primary" onClick={save}>Save Settings</button>
+      </div>
+    </div>
+  );
+}
+
+// ============ ARTICLE MODAL ============
+function ArticleModal({ article, onClose, toast, reload, config }) {
+  const [channels, setChannels] = useState([]);
+  const [publishing, setPublishing] = useState(null);
+
+  useEffect(() => {
+    fetch(`${API}/channels`).then(r => r.json()).then(setChannels).catch(() => {});
+  }, []);
+
+  const enabledChannels = channels.filter(c => c.enabled);
+
+  const handlePublish = async (channelId, wpStatus) => {
+    setPublishing(channelId);
+    try {
+      const res = await fetch(`${API}/publish/${article.id}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ channelId, wpStatus }),
+      });
+      const data = await res.json();
+      if (data.error) toast(data.error, 'error');
+      else { toast(`Published to ${data.channel}!`); reload(); }
+    } catch (e) { toast('Publish failed', 'error'); }
+    setPublishing(null);
+  };
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()} style={{maxWidth:860}}>
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <span className={`cat-badge cat-badge--${article.category}`}>{article.category}</span>
+            <span className={`status-badge status-badge--${article.status}`}>{article.status}</span>
+            {article.readingTime && <span className="text-xs text-muted">{article.readingTime}</span>}
+          </div>
+          <button className="btn btn--secondary btn--sm" onClick={onClose}>× Close</button>
+        </div>
+
+        <h2 style={{fontSize:'1.3rem',marginBottom:8}}>{article.title}</h2>
+        <p className="text-sm text-muted mb-4">{article.metaDescription}</p>
+
+        {article.tags?.length > 0 && (
+          <div className="flex gap-2 mb-4" style={{flexWrap:'wrap'}}>
+            {article.tags.map(t => <span key={t} className="tag">{t}</span>)}
+          </div>
+        )}
+
+        {article.publishedTo?.length > 0 && (
+          <div className="mb-4" style={{padding:'10px 14px',background:'var(--bg-tertiary)',borderRadius:'var(--radius)'}}>
+            <div className="text-xs text-muted mb-2" style={{fontFamily:'var(--font-display)'}}>PUBLISHED TO</div>
+            {article.publishedTo.map((p, i) => (
+              <div key={i} className="flex items-center gap-2 mb-1">
+                <span className="status-badge status-badge--published">{p.channelName}</span>
+                {p.wpUrl && <a href={p.wpUrl} target="_blank" className="text-xs" style={{color:'var(--accent)'}}>View ↗</a>}
+                {p.filePath && <span className="text-xs text-muted">{p.fileName}</span>}
+                <span className="text-xs text-muted">{new Date(p.date).toLocaleDateString()}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="preview" dangerouslySetInnerHTML={{__html: simpleMarkdown(article.content)}} />
+
+        {article.faqs?.length > 0 && (
+          <div style={{marginTop:20}}>
+            <h3 className="text-sm mb-2" style={{color:'var(--accent)'}}>FAQs ({article.faqs.length})</h3>
+            {article.faqs.map((f, i) => (
+              <div key={i} style={{padding:'10px 14px',background:'var(--bg-tertiary)',borderRadius:'var(--radius)',marginBottom:8}}>
+                <div style={{fontWeight:600,fontSize:'0.88rem',marginBottom:4}}>{f.question}</div>
+                <div className="text-sm text-muted">{f.answer}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {enabledChannels.length > 0 && (
+          <div style={{marginTop:20,borderTop:'1px solid var(--border)',paddingTop:16}}>
+            <div className="text-xs text-muted mb-3" style={{fontFamily:'var(--font-display)'}}>PUBLISH TO CHANNEL</div>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))',gap:8}}>
+              {enabledChannels.map(ch => (
+                <div key={ch.id} className="publish-channel-btn" onClick={() => {
+                  if (ch.type === 'wordpress') {
+                    if (confirm(`Publish "${article.title}" to ${ch.name} as live post?`)) handlePublish(ch.id, 'publish');
+                  } else {
+                    handlePublish(ch.id);
+                  }
+                }} style={publishing === ch.id ? {opacity:0.5,pointerEvents:'none'} : {}}>
+                  <div className={`ch-card__icon ch-card__icon--${ch.type}`} style={{width:28,height:28,fontSize:'0.8rem'}}>{ch.icon}</div>
+                  <div>
+                    <div style={{fontSize:'0.85rem',fontWeight:600,color:'var(--text-primary)'}}>{ch.name}</div>
+                    <div className="text-xs text-muted">{ch.type}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {enabledChannels.length === 0 && (
+          <div className="text-sm text-muted" style={{marginTop:16,textAlign:'center'}}>No publish channels enabled. Go to Channels to configure.</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============ MARKDOWN RENDERER ============
+function simpleMarkdown(md) {
+  if (!md) return '';
+  let html = md
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
+    .replace(/^\|(.+)$/gm, (match) => {
+      const cells = match.split('|').filter(c => c.trim());
+      if (cells.every(c => /^[\s-:]+$/.test(c))) return '';
+      return '<tr>' + cells.map(c => `<td>${c.trim()}</td>`).join('') + '</tr>';
+    })
+    .replace(/(<tr>.*<\/tr>\n?)+/gs, '<table>$&</table>')
+    .replace(/<table>(.*?)<\/table>/gs, (m, inner) => {
+      const first = inner.match(/<tr>(.*?)<\/tr>/);
+      if (first) { inner = inner.replace(first[0], first[0].replace(/<td>/g, '<th>').replace(/<\/td>/g, '</th>')); }
+      return '<table>' + inner + '</table>';
+    })
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/^(\d+)\. (.+)$/gm, '<li>$2</li>')
+    .replace(/(<li>.*<\/li>\n?)+/gs, '<ul>$&</ul>')
+    .replace(/\n\n/g, '<br/><br/>');
+  return html;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

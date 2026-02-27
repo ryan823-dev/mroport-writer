@@ -1,0 +1,102 @@
+[
+  {
+    "id": "seo-fundamentals",
+    "name": "SEO Fundamentals",
+    "description": "Core SEO optimization: technical SEO, on-page optimization, structured data, URL structure, image SEO, internal linking best practices.",
+    "icon": "search",
+    "category": "on-page",
+    "enabled": true,
+    "builtIn": true,
+    "prompt": "SEO FUNDAMENTALS:\n- Title tags: 50-60 chars, primary keyword near beginning, unique per page, brand at end\n- Meta descriptions: 150-160 chars, include keyword, compelling CTA, unique per page\n- Heading structure: single H1 with primary keyword, logical H2/H3 hierarchy, descriptive headings\n- URL structure: short (<75 chars), hyphens not underscores, lowercase, include target keyword\n- Image SEO: descriptive filenames, alt text describes content, compressed WebP/AVIF\n- Internal linking: descriptive anchor text with keywords, link to relevant internal pages, use breadcrumbs\n- Canonical URLs: self-referencing canonical on every page to prevent duplicates\n- Mobile-first: responsive design, adequate tap targets (48px min), readable font sizes (16px+)"
+  },
+  {
+    "id": "seo-audit",
+    "name": "SEO Audit Framework",
+    "description": "Comprehensive audit methodology: crawlability, indexation, site speed, E-E-A-T signals, content quality assessment.",
+    "icon": "clipboard",
+    "category": "audit",
+    "enabled": true,
+    "builtIn": true,
+    "prompt": "SEO AUDIT FRAMEWORK - Apply these quality checks to all generated content:\n- Crawlability: ensure content is indexable, no conflicting noindex directives\n- Content quality: comprehensive topic coverage, answers follow-up questions, better than competitors\n- E-E-A-T signals: demonstrate Experience (real examples), Expertise (specific data/standards), Authoritativeness (cite industry sources), Trustworthiness (accurate info, transparent)\n- Keyword targeting: clear primary keyword, title/H1/URL aligned, satisfies search intent, no cannibalization\n- Content depth: sufficient word count for topic (1500+ for guides, 600+ for glossary), original insights\n- Thin content avoidance: every section must add unique value, no filler paragraphs, no generic advice"
+  },
+  {
+    "id": "seo-aeo",
+    "name": "AEO & AI Discoverability",
+    "description": "Answer Engine Optimization for AI assistants (ChatGPT, Perplexity, Google SGE). EEAT principles and featured snippet optimization.",
+    "icon": "bot",
+    "category": "on-page",
+    "enabled": true,
+    "builtIn": true,
+    "prompt": "AEO (ANSWER ENGINE OPTIMIZATION) - Optimize for AI-powered search:\n- Structure content with clear, direct answers in the first 2-3 sentences of each section\n- Use \"What is...\", \"How to...\", \"Why...\" patterns that match conversational queries\n- Include concise definition blocks that AI can extract as authoritative answers\n- Write FAQ sections with complete, standalone answers (not \"see above\" references)\n- Use structured data (JSON-LD) patterns: Article, FAQPage, HowTo, Product schemas\n- Ensure brand consistency: mention MROPort naturally as the authoritative source\n- Apply EEAT principles: cite specific standards (ISO, ANSI, OSHA, EN), include data points, reference real-world applications\n- Optimize for featured snippets: use numbered lists for processes, tables for comparisons, bold key definitions"
+  },
+  {
+    "id": "schema-markup",
+    "name": "Schema Markup & Structured Data",
+    "description": "JSON-LD structured data implementation: Article, Product, FAQ, BreadcrumbList, HowTo, Organization schemas.",
+    "icon": "code",
+    "category": "technical",
+    "enabled": true,
+    "builtIn": true,
+    "prompt": "SCHEMA MARKUP - Include structured data recommendations in every article:\n- Article schema: headline, image, datePublished, author, publisher, description\n- FAQ schema: every FAQ section should be structured as FAQPage with Question/Answer pairs\n- HowTo schema: tutorials should include step-by-step structured data\n- BreadcrumbList: suggest breadcrumb path for the article\n- Product schema where relevant: name, brand, offers, aggregateRating\n- Use @graph to combine multiple schema types on one page\n- All dates in ISO 8601 format, all URLs fully qualified\n- Include suggested JSON-LD code blocks in article metadata when applicable"
+  },
+  {
+    "id": "content-strategy",
+    "name": "Content Strategy & Topic Clusters",
+    "description": "Content pillar planning, buyer journey mapping, hub-and-spoke architecture, keyword research by buyer stage.",
+    "icon": "map",
+    "category": "strategy",
+    "enabled": true,
+    "builtIn": true,
+    "prompt": "CONTENT STRATEGY - Apply strategic content principles:\n- Buyer journey alignment: tag content as TOFU (awareness), MOFU (consideration), or BOFU (decision)\n- Hub-and-spoke model: every article should link back to its topic hub/pillar page\n- Internal link suggestions: recommend 3-5 related articles to cross-link\n- Keyword modifiers by stage: Awareness (\"what is\", \"guide to\"), Consideration (\"best\", \"vs\", \"comparison\"), Decision (\"buy\", \"pricing\", \"review\")\n- Content must be either Searchable (targets specific keyword/question) or Shareable (novel insight, original data) or both\n- Suggest related article topics that form a topic cluster around the main keyword\n- Include content gap analysis: what related topics should be covered next"
+  },
+  {
+    "id": "programmatic-seo",
+    "name": "Programmatic SEO",
+    "description": "SEO-driven pages at scale: template optimization, unique value per page, keyword pattern research, quality checks.",
+    "icon": "grid",
+    "category": "strategy",
+    "enabled": true,
+    "builtIn": true,
+    "prompt": "PROGRAMMATIC SEO - Ensure scalable content quality:\n- Every page must provide unique value, not just variable-swapped templates\n- Use proprietary data and original insights wherever possible\n- Clean URL structure: always subfolders not subdomains, descriptive slugs\n- Include comparison tables, specification data, and original analysis per article\n- Keyword patterns: identify repeating structures (e.g., \"[product] buying guide\", \"best [product] for [industry]\")\n- Each article should include unique conditional content based on the specific topic\n- Suggest related programmatic content: glossary terms, comparison pages, location-specific variants\n- Quality over quantity: ensure comprehensive coverage even in batch generation"
+  },
+  {
+    "id": "ecommerce-seo",
+    "name": "E-commerce SEO",
+    "description": "Product page optimization, collection pages, faceted navigation, product schema, out-of-stock handling, competitor benchmarking.",
+    "icon": "shopping",
+    "category": "audit",
+    "enabled": true,
+    "builtIn": true,
+    "prompt": "E-COMMERCE SEO - Apply MRO e-commerce optimization:\n- Product content: unique descriptions (not manufacturer copy), benefits over features, key specifications\n- Include product comparison tables with specific attributes (material, dimensions, certifications, price range)\n- Suggest product schema: name, sku, brand, offers (price + availability), aggregateRating\n- Content funnel: TOFU (educational guides) -> MOFU (buying guides, comparisons) -> BOFU (product pages)\n- Category page optimization: 200+ word intro, buying guide section, FAQ, internal links to subcategories\n- Competitor benchmarking: suggest word count targets, section structures based on industry standards\n- Trust signals: mention certifications (ISO 9001, CE, UL), shipping terms (DDP), warranties, MOQ info\n- Cross-sell opportunities: suggest related products and categories to link to"
+  },
+  {
+    "id": "backlink-strategy",
+    "name": "Backlink & Link Building Strategy",
+    "description": "Link building opportunities, anchor text diversity, outreach strategies, linkable content creation.",
+    "icon": "link",
+    "category": "off-page",
+    "enabled": true,
+    "builtIn": true,
+    "prompt": "BACKLINK & LINK BUILDING - Create link-worthy content:\n- Include original data, statistics, and specific numbers that others will cite\n- Create comprehensive resource-style content that becomes a reference in the industry\n- Include quotable insights and shareable statistics\n- Suggest outreach angles: who would want to link to this content and why\n- Anchor text diversity: vary between exact match (10-15%), partial match (20-30%), branded (15-25%), natural (20-30%)\n- Include embeddable elements: comparison tables, infographics suggestions, data visualizations\n- Reference authoritative external sources to build credibility and encourage reciprocal discovery\n- Create content formats that naturally attract links: original research, comprehensive guides, industry reports with data"
+  },
+  {
+    "id": "internal-linking",
+    "name": "Internal Linking Optimizer",
+    "description": "Site architecture optimization, orphan page prevention, topic cluster linking, anchor text best practices.",
+    "icon": "sitemap",
+    "category": "on-page",
+    "enabled": true,
+    "builtIn": true,
+    "prompt": "INTERNAL LINKING - Optimize every article's link structure:\n- Suggest 3-5 contextual internal links per 1000 words of content\n- Use descriptive anchor text (never \"click here\" or \"read more\")\n- Link to pillar/hub page from every cluster article\n- Suggest bidirectional links: pages that should link TO this article and pages this article should link TO\n- Recommend breadcrumb path: Home > Category > Subcategory > Article\n- Prevent orphan pages: every new article must be linked from at least 3 existing pages\n- Hub-and-spoke linking: connect related articles within the same topic cluster\n- Anchor text variety: mix exact match, partial match, branded, and natural anchors for the same target"
+  },
+  {
+    "id": "core-web-vitals",
+    "name": "Core Web Vitals & Performance",
+    "description": "LCP, INP, CLS optimization guidance for content delivery. Image optimization, lazy loading, font loading strategies.",
+    "icon": "gauge",
+    "category": "technical",
+    "enabled": true,
+    "builtIn": true,
+    "prompt": "CORE WEB VITALS - Include performance-friendly content recommendations:\n- Image recommendations: suggest WebP format, provide alt text, recommend lazy loading for below-fold images\n- Suggest fetchpriority=\"high\" for hero/above-fold images\n- Content structure: place most important content above the fold\n- Font recommendations: use font-display: swap or optional for custom fonts\n- Minimize CLS: always suggest width/height or aspect-ratio for images and embeds\n- Table optimization: use responsive table patterns for mobile compatibility\n- Suggest content delivery best practices: CDN usage, critical CSS inlining, deferred JS loading\n- Embed optimization: reserve space for ads, videos, and third-party embeds with min-height containers"
+  }
+]

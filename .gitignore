@@ -1,0 +1,7 @@
+node_modules/
+data/config.json
+data/articles.json
+data/calendar.json
+data/channels.json
+.DS_Store
+*.log
